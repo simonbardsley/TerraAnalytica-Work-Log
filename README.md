@@ -104,7 +104,7 @@ export and shows a read-only preview before changing the database. Imported entr
 copied into separate projects named **Imported — Source project**, so the active project
 and its records are not overwritten. The destination prefix can be changed in the preview,
 and exact duplicates are skipped by default. The source filename is retained as import
-provenance.
+provenance. Every entry retains its original CSV date and time rather than the import time.
 
 CSV exports contain entry data and workflow names, but not workflow definitions, steps or
 attachments. Those items therefore cannot be reconstructed by CSV import. Keep the original

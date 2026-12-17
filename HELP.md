@@ -116,7 +116,8 @@ Select a CSV previously exported from Work Log. Before anything is saved, the im
 Imported records go into separate projects such as **Imported — Source project**. They do
 not replace the current project or edit its entries. Exact duplicates in the same imported
 project are skipped by default, which makes it safe to inspect the same export again. The
-source CSV filename is retained on the imported records as provenance.
+source CSV filename is retained on the imported records as provenance. Each entry retains
+the original date and time recorded in the CSV; the import date does not replace it.
 
 A CSV export includes the workflow name and version associated with an entry, but it does
 not contain the workflow definition, ordered steps, final parameters or attachments. The

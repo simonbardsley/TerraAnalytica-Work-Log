@@ -711,6 +711,57 @@ class WorkLogDB:
             )
             return cur.lastrowid
 
+    def import_csv_entries(self, entries, destination_prefix: str = "Imported",
+                           skip_duplicates: bool = True, source_name: str = "") -> Dict[str, Any]:
+        """Atomically copy parsed CSV entries into separate inspection projects."""
+        prefix = (destination_prefix or "Imported").strip()
+        workspace = "CSV import: {}".format(source_name or "Work Log export")
+        imported = 0
+        skipped = 0
+        projects: Dict[str, Tuple[int, str]] = {}
+        with self._conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for entry in entries:
+                if entry.project_name not in projects:
+                    destination = "{} — {}".format(prefix, entry.project_name)
+                    now = _now()
+                    conn.execute(
+                        "INSERT OR IGNORE INTO projects(name, workspace_name, created_at, updated_at) "
+                        "VALUES (?, ?, ?, ?)", (destination, workspace, now, now)
+                    )
+                    project_id = conn.execute(
+                        "SELECT id FROM projects WHERE name = ?", (destination,)
+                    ).fetchone()["id"]
+                    projects[entry.project_name] = (project_id, destination)
+                project_id = projects[entry.project_name][0]
+                self.add_category(entry.category, connection=conn)
+                if skip_duplicates:
+                    duplicate = conn.execute(
+                        """SELECT id FROM entries WHERE project_id = ? AND timestamp = ?
+                           AND category = ? AND COALESCE(user_name, '') = ?
+                           AND COALESCE(duration_minutes, -1) = ?
+                           AND COALESCE(title, '') = ? AND COALESCE(description, '') = ?
+                           AND COALESCE(tags, '') = ? LIMIT 1""",
+                        (project_id, entry.timestamp, entry.category, entry.user_name,
+                         -1 if entry.duration_minutes is None else entry.duration_minutes,
+                         entry.title, entry.description, entry.tags),
+                    ).fetchone()
+                    if duplicate:
+                        skipped += 1
+                        continue
+                self.add_entry(
+                    project_id, entry.category, description=entry.description,
+                    title=entry.title, tags=entry.tags, user_name=entry.user_name,
+                    duration_minutes=entry.duration_minutes, workspace_name=workspace,
+                    timestamp=entry.timestamp, connection=conn,
+                )
+                imported += 1
+        return {
+            "imported": imported,
+            "skipped": skipped,
+            "projects": [value[1] for value in projects.values()],
+        }
+
     def update_entry(
         self,
         entry_id: int,

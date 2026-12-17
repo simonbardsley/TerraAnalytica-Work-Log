@@ -3,7 +3,7 @@
 QGIS Work Log plugin – project-linked diary / lab notebook.
 """
 
-__version__ = "1.4.13"
+__version__ = "1.4.14"
 
 
 def classFactory(iface):

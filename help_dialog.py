@@ -85,6 +85,10 @@ Tags: Sentinel-1, SAR, VV, VH, Gamma0, SNAP, pasture</pre>
 <li><b>PDF</b> — a compact formatted report containing the current filters, summary statistics, charts, top 8 tags and matching records.</li>
 <li><b>Print</b> — sends the same report to the system print workflow.</li>
 </ul>
+<h3>Import a CSV for inspection</h3>
+<p>Choose <b>Import Work Log CSV…</b> from the toolbar or plugin menu and select a CSV previously exported by Work Log. The importer validates its fields, timestamps and durations, then shows a read-only preview before saving anything.</p>
+<p>Entries are copied into separate projects such as <b>Imported — Source project</b>; the current project is not overwritten. You can change the destination prefix, and exact duplicates are skipped by default. The CSV filename is retained as import provenance.</p>
+<div class="note">CSV files contain entry data and workflow names, but not workflow definitions, steps, parameters or attachments. Use Work Log backup and restore when a complete database transfer is required.</div>
 <p class="small">Tag hours overlap. A two-hour entry tagged both “Sentinel-2” and “NDVI” contributes two hours to each tag. Do not sum tag attribution totals. User-hour summaries use two decimals and include a total row to avoid apparent rounding mismatches.</p>
 
 

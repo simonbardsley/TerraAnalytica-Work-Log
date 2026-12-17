@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.14
+
+- Added **Import Work Log CSV…** to validate and preview exports before import.
+- Imported entries are isolated in clearly named inspection projects instead of changing the active project.
+- Added exact-duplicate protection, source-file provenance and all-or-nothing database writes.
+- Documented the distinction between entry-only CSV import and complete backup/restore.
+
 ## 1.4.13
 
 - The embedded build receipt now identifies the public repository and release tag.

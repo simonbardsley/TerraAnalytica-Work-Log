@@ -103,6 +103,26 @@ Export options:
 - **PDF** — a compact formatted report with the current filters, summaries, charts, top 8 tags and matching records.
 - **Print** — sends the same report to the system print workflow.
 
+### Import a CSV for inspection
+
+Choose **Import Work Log CSV…** on the toolbar or under **Plugins > TA Work Log**.
+Select a CSV previously exported from Work Log. Before anything is saved, the importer:
+
+1. checks that the file has the expected Work Log fields;
+2. validates timestamps and durations;
+3. shows the source projects, date range and a read-only entry preview; and
+4. lets you change the destination project prefix or cancel.
+
+Imported records go into separate projects such as **Imported — Source project**. They do
+not replace the current project or edit its entries. Exact duplicates in the same imported
+project are skipped by default, which makes it safe to inspect the same export again. The
+source CSV filename is retained on the imported records as provenance.
+
+A CSV export includes the workflow name and version associated with an entry, but it does
+not contain the workflow definition, ordered steps, final parameters or attachments. The
+importer therefore copies entries only and does not create workflow links. Use a full Work
+Log backup and restore when those related records must be transferred as well.
+
 Tag totals can overlap. A two-hour entry tagged both `Sentinel-2` and `NDVI` contributes two hours to each tag attribution, so tag totals should not be summed.
 
 User-hour summaries use two decimal places and include a total row so displayed analyst subtotals remain consistent with the underlying durations.

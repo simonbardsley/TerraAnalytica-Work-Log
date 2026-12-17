@@ -24,6 +24,8 @@ from .workflow_dialog import WorkflowManagerDialog
 from .help_dialog import HelpDialog
 from .branding import icon as ta_icon, watch_theme
 from .integrations import WorkLogIntegrations
+from .csv_import import CSVImportError, parse_worklog_csv
+from .csv_import_dialog import CSVImportDialog
 
 
 class WorkLogPlugin(WorkLogIntegrations):
@@ -114,6 +116,17 @@ class WorkLogPlugin(WorkLogIntegrations):
         self.iface.addPluginToMenu(self.menu, self.action_reports)
         self.actions.append(self.action_reports)
 
+        self.action_import_csv = QAction(
+            ta_icon("input"), self.tr("Import Work Log CSV…"), self.iface.mainWindow()
+        )
+        self.action_import_csv.setToolTip(
+            self.tr("Validate, preview and import a Work Log CSV export for inspection")
+        )
+        self.action_import_csv.triggered.connect(self.import_csv)
+        self.toolbar.addAction(self.action_import_csv)
+        self.iface.addPluginToMenu(self.menu, self.action_import_csv)
+        self.actions.append(self.action_import_csv)
+
         self.action_workflows = QAction(
             ta_icon("workflow"), self.tr("Workflows…"), self.iface.mainWindow()
         )
@@ -183,6 +196,7 @@ class WorkLogPlugin(WorkLogIntegrations):
             (getattr(self, "action_toggle_dock", None), "worklog"),
             (getattr(self, "action_new_entry", None), "new"),
             (getattr(self, "action_reports", None), "reports"),
+            (getattr(self, "action_import_csv", None), "input"),
             (getattr(self, "action_workflows", None), "workflow"),
             (getattr(self, "action_help", None), "help"),
             (getattr(self, "action_settings", None), "settings"),
@@ -399,6 +413,51 @@ class WorkLogPlugin(WorkLogIntegrations):
             current_project_name=self._current_project_name,
         )
         dlg.exec()
+
+    def import_csv(self) -> None:
+        if not self.db:
+            QMessageBox.warning(self._dialog_parent(), self.tr("Work Log"),
+                                self.tr("The Work Log database is not available."))
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self._dialog_parent(), self.tr("Import Work Log CSV"), "",
+            self.tr("CSV files (*.csv);;All files (*)"),
+        )
+        if not path:
+            return
+        try:
+            parsed = parse_worklog_csv(path)
+        except CSVImportError as exc:
+            QMessageBox.warning(self._dialog_parent(), self.tr("CSV not imported"), str(exc))
+            return
+        dialog = CSVImportDialog(parsed, self._dialog_parent())
+        if not dialog.exec():
+            return
+        try:
+            result = self.db.import_csv_entries(
+                parsed.entries, dialog.destination_prefix(), dialog.should_skip_duplicates(),
+                Path(path).name,
+            )
+            if self.dock:
+                self.dock.refresh_categories()
+                self.dock.refresh()
+            projects = result["projects"]
+            if projects:
+                self.override_project(projects[0])
+                self.toggle_dock(True)
+            QMessageBox.information(
+                self._dialog_parent(), self.tr("CSV import complete"),
+                self.tr("Imported {imported} entries into {projects} inspection project(s).\n"
+                        "Skipped {skipped} exact duplicate(s).\n\n"
+                        "The panel is showing the first imported project.").format(
+                            imported=result["imported"], projects=len(projects),
+                            skipped=result["skipped"]),
+            )
+        except Exception as exc:
+            QgsMessageLog.logMessage("Work Log CSV import error: {}".format(exc),
+                                     "Work Log", Qgis.MessageLevel.Critical)
+            QMessageBox.critical(self._dialog_parent(), self.tr("CSV import failed"),
+                                 self.tr("No entries were imported.\n\n{}").format(exc))
 
     def open_workflows(self) -> None:
         if not self.db:

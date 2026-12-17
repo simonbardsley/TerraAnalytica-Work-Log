@@ -12,6 +12,7 @@ class WorkLogIntegrations:
             "worklog.open": self.open_worklog,
             "worklog.new_entry": self.new_entry,
             "worklog.reports": self.open_reports,
+            "worklog.import_csv": self.import_csv,
             "worklog.workflows": self.open_workflows,
         }
 

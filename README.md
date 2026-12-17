@@ -97,6 +97,19 @@ The **Reports…** window summarises logged GIS and remote-sensing work by proje
 
 CSV exports include any linked workflow name/version alongside the work-log entry.
 
+### Inspecting another Work Log export
+
+Choose **Import Work Log CSV…** from the toolbar or plugin menu. Work Log validates the
+export and shows a read-only preview before changing the database. Imported entries are
+copied into separate projects named **Imported — Source project**, so the active project
+and its records are not overwritten. The destination prefix can be changed in the preview,
+and exact duplicates are skipped by default. The source filename is retained as import
+provenance.
+
+CSV exports contain entry data and workflow names, but not workflow definitions, steps or
+attachments. Those items therefore cannot be reconstructed by CSV import. Keep the original
+Work Log backup when a complete transfer is required.
+
 ## Reproducible workflows
 
 Open **Workflows…** from the TA Work Log toolbar, menu or dock panel. A workflow is intended to record *how* a GIS or remote-sensing result was produced, while normal Work Log entries continue to record *what work was done and how long it took*.

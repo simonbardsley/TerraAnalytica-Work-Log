@@ -62,7 +62,10 @@ def _timestamp(value: str, line_number: int) -> str:
     raw = _clean(value)
     for fmt in TIMESTAMP_FORMATS:
         try:
-            return datetime.strptime(raw, fmt).isoformat(timespec="seconds")
+            # Store the plugin's native local timestamp format. EntryDialog in
+            # older releases only recognised the space separator, so retaining
+            # ISO's equivalent ``T`` could make an imported entry appear as now.
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d %H:%M:%S")
         except ValueError:
             continue
     raise CSVImportError("Line {} has an invalid timestamp: {}".format(line_number, raw or "(blank)"))

@@ -132,6 +132,8 @@ class CSVImportTests(unittest.TestCase):
         )
         parsed = csv_module.parse_worklog_csv(path)
         self.assertEqual(len(parsed.entries), 2)
+        self.assertEqual(parsed.entries[0].timestamp, "2026-12-01 09:30:00")
+        self.assertEqual(parsed.entries[1].timestamp, "2026-12-01 11:00:00")
         self.assertEqual(parsed.entries[1].duration_minutes, 30)
         db = db_module.WorkLogDB(str(Path(self.temp.name) / "worklog.db"))
         first = db.import_csv_entries(parsed.entries, source_name="export.csv")
@@ -139,7 +141,12 @@ class CSVImportTests(unittest.TestCase):
         self.assertEqual((first["imported"], first["skipped"]), (2, 0))
         self.assertEqual((second["imported"], second["skipped"]), (0, 2))
         project = db.get_or_create_project("Imported — Survey")
-        self.assertEqual(len(db.list_entries(project)), 2)
+        rows = db.list_entries(project)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(
+            {row["timestamp"] for row in rows},
+            {"2026-12-01 09:30:00", "2026-12-01 11:00:00"},
+        )
 
     def test_failed_batch_is_rolled_back(self):
         path = self._write(

@@ -326,7 +326,12 @@ class EntryDialog(QDialog):
             self.reject()
             return
 
-        ts = QDateTime.fromString(entry["timestamp"], "yyyy-MM-dd HH:mm:ss")
+        raw_timestamp = entry["timestamp"] or ""
+        ts = QDateTime.fromString(raw_timestamp, "yyyy-MM-dd HH:mm:ss")
+        if not ts.isValid():
+            # CSV imports made by 1.4.14 used an equivalent ISO-8601 ``T``.
+            # Accept it so inspecting/editing those rows never substitutes now.
+            ts = QDateTime.fromString(raw_timestamp, "yyyy-MM-dd'T'HH:mm:ss")
         if ts.isValid():
             self.dt_timestamp.setDateTime(ts)
 

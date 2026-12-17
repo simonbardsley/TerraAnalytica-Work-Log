@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.15
+
+- Preserve the original date and time from every imported CSV entry in the plugin's native timestamp format.
+- Correctly open ISO-formatted timestamps created by 1.4.14 so inspecting or editing an existing import cannot substitute the current time.
+
 ## 1.4.14
 
 - Added **Import Work Log CSV…** to validate and preview exports before import.
